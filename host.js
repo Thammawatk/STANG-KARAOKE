@@ -1,7 +1,34 @@
 let player=null,ready=false,lastVideo=null,isPlaying=false,state=null;
 const $=id=>document.getElementById(id);
 function api(path,body){return fetch(path,{method:body?"POST":"GET",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined}).then(async r=>{let d=await r.json();if(!r.ok)throw Error(d.error||"Request failed");return d})}
-window.onYouTubeIframeAPIReady=()=>{player=new YT.Player("player",{height:"100%",width:"100%",videoId:"",playerVars:{autoplay:1,controls:1,rel:0,playsinline:1,modestbranding:1},events:{onReady:()=>{ready=true;},onStateChange:e=>{if(e.data===YT.PlayerState.ENDED)nextSong()}}})};
+window.onYouTubeIframeAPIReady = () => {
+    player = new YT.Player("player", {
+        height: "100%",
+        width: "100%",
+        videoId: "",
+        playerVars: {
+            autoplay: 1,
+            controls: 1,
+            rel: 0,
+            playsinline: 1
+        },
+        events: {
+            onReady: () => {
+                ready = true;
+
+                if (state && state.current) {
+                    lastVideo = state.current.video_id;
+                    player.loadVideoById(state.current.video_id);
+                }
+            },
+            onStateChange: e => {
+                if (e.data === YT.PlayerState.ENDED) {
+                    nextSong();
+                }
+            }
+        }
+    });
+};
 function render(s){state=s;$("room-title").textContent=s.title;$("pin").textContent=s.guest_pin;$("qr").src="/api/rooms/"+encodeURIComponent(ROOM_ID)+"/qr";const url=location.origin+"/r/"+ROOM_ID;$("share-url").textContent=url;$("count").textContent=s.queue.length;
  const cur=s.current;if(cur){$("now-title").textContent=cur.title;$("now-requester").textContent="ขอเพลงโดย "+cur.requester;$("empty-player").classList.add("hidden");if(ready&&cur.video_id!==lastVideo){lastVideo=cur.video_id;player.loadVideoById(cur.video_id)}}else{$("now-title").textContent="ยินดีต้อนรับสู่ปาร์ตี้! 🎉";$("now-requester").textContent="สแกน QR แล้วส่งเพลงที่คุณชอบเข้ามาได้เลย";$("empty-player").classList.remove("hidden");lastVideo=null;if(ready)player.stopVideo()}
  const q=$("queue");q.innerHTML="";if(!s.queue.length){q.innerHTML='<div class="queue-empty">ยังไม่มีเพลงในคิว<br>ชวนเพื่อนสแกน QR ได้เลย</div>'}
