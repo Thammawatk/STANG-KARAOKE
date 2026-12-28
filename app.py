@@ -25,9 +25,6 @@ def db():
     return conn
 
 def init_db():
-
-listeners = {}
-lock = threading.Lock()
     with db() as c:
         c.executescript("""
         CREATE TABLE IF NOT EXISTS rooms (
@@ -41,7 +38,11 @@ lock = threading.Lock()
           status TEXT NOT NULL DEFAULT 'queued'
         );
         """)
+
 init_db()
+
+listeners = {}
+lock = threading.Lock()
 
 def room_data(room_id):
     with db() as c:
