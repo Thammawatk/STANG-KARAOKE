@@ -1,17 +1,19 @@
+
 import os, re, json, time, secrets, sqlite3, threading
 from functools import wraps
 from urllib.parse import urlparse, parse_qs
 from flask import Flask, request, jsonify, render_template, make_response, abort, Response, stream_with_context
 from werkzeug.security import generate_password_hash, check_password_hash
 
+# Shared variables for real-time queue
 listeners = {}
 lock = threading.Lock()
-
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.environ.get("DATABASE_PATH", os.path.join(APP_DIR, "karaoke.db"))
 PUBLIC_URL = os.environ.get("PUBLIC_URL", "").rstrip("/")
 PORT = int(os.environ.get("PORT", "8080"))
+
 app = Flask(
     __name__,
     template_folder=".",
@@ -23,6 +25,7 @@ app.secret_key = os.environ.get(
     "SECRET_KEY",
     "change-this-secret-before-production-" + secrets.token_hex(16)
 )
+
 def db():
     conn = sqlite3.connect(DB_PATH, timeout=15)
     conn.row_factory = sqlite3.Row
@@ -46,6 +49,7 @@ def init_db():
 init_db()
 
 def room_data(room_id):
+
     with db() as c:
         room = c.execute("SELECT * FROM rooms WHERE id=?", (room_id,)).fetchone()
         if not room: return None
