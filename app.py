@@ -8,7 +8,11 @@ APP_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.environ.get("DATABASE_PATH", os.path.join(APP_DIR, "karaoke.db"))
 PUBLIC_URL = os.environ.get("PUBLIC_URL", "").rstrip("/")
 PORT = int(os.environ.get("PORT", "8080"))
-app = Flask(__name__)
+app = Flask(
+    __name__,
+    template_folder=".",
+    static_folder=".",
+    static_url_path="/static"
 app.secret_key = os.environ.get("SECRET_KEY", "change-this-secret-before-production-" + secrets.token_hex(16))
 lock = threading.RLock()
 listeners = {}
