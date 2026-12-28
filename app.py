@@ -14,6 +14,11 @@ app = Flask(
     static_folder=".",
     static_url_path="/static"
 )
+
+app.secret_key = os.environ.get(
+    "SECRET_KEY",
+    "change-this-secret-before-production-" + secrets.token_hex(16)
+)
 def db():
     conn = sqlite3.connect(DB_PATH, timeout=15)
     conn.row_factory = sqlite3.Row
