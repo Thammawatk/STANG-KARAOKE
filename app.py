@@ -45,9 +45,6 @@ def init_db():
 
 init_db()
 
-listeners = {}
-lock = threading.Lock()
-
 def room_data(room_id):
     with db() as c:
         room = c.execute("SELECT * FROM rooms WHERE id=?", (room_id,)).fetchone()
