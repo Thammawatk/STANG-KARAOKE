@@ -4,6 +4,10 @@ from urllib.parse import urlparse, parse_qs
 from flask import Flask, request, jsonify, render_template, make_response, abort, Response, stream_with_context
 from werkzeug.security import generate_password_hash, check_password_hash
 
+listeners = {}
+lock = threading.Lock()
+
+
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.environ.get("DATABASE_PATH", os.path.join(APP_DIR, "karaoke.db"))
 PUBLIC_URL = os.environ.get("PUBLIC_URL", "").rstrip("/")
