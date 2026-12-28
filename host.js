@@ -1,6 +1,7 @@
 let player=null,ready=false,lastVideo=null,isPlaying=false,state=null;
 const $=id=>document.getElementById(id);
 function api(path,body){return fetch(path,{method:body?"POST":"GET",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined}).then(async r=>{let d=await r.json();if(!r.ok)throw Error(d.error||"Request failed");return d})}
+
 window.onYouTubeIframeAPIReady = () => {
     player = new YT.Player("player", {
         height: "100%",
@@ -25,6 +26,9 @@ window.onYouTubeIframeAPIReady = () => {
                 if (e.data === YT.PlayerState.ENDED) {
                     nextSong();
                 }
+            },
+            onError: e => {
+                console.error("YouTube Player Error:", e.data);
             }
         }
     });
